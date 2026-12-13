@@ -1,0 +1,1843 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F172A">
+  <meta
+    name="description"
+    content="Clario turns your uploaded study material into a personalised AI tutor that adapts to each learner's knowledge level and pace: diagnose gaps, learn concepts, and practise until you truly understand."
+  >
+  <title>Clario — Understand more. Memorise less.</title>
+  <style>
+    :root {
+      --ink: #0F172A;
+      --ink-deep: #020617;
+      --ink-soft: #1E293B;
+      --pink: #0284C7;
+      --pink-bright: #E0F2FE;
+      --text: #FFFFFF;
+      --muted: #CBD5E1;
+      --periwinkle: #38BDF8;
+      --sage: #0369A1;
+      --clay: #F97316;
+      --moss: #0F172A;
+      --paper: #FFFFFF;
+      --coral: #F97316;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+        Baskerville, Georgia, serif;
+      --ease: cubic-bezier(.2, .78, .2, 1);
+      --mx: 0px;
+      --my: 0px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+      background: var(--ink);
+    }
+
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      color: var(--text);
+      font-family: var(--serif);
+      -webkit-font-smoothing: antialiased;
+      cursor: default;
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    button {
+      color: inherit;
+    }
+
+    .stage {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      min-height: 100svh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 49% 84%, rgba(2, 132, 199, .22), transparent 34%),
+        radial-gradient(circle at 14% 4%, rgba(249, 115, 22, .10), transparent 28%),
+        linear-gradient(180deg, #16283F 0%, var(--ink) 48%, #020617 100%);
+    }
+
+    .stage::after {
+      content: "";
+      position: absolute;
+      z-index: 30;
+      inset: 0;
+      pointer-events: none;
+      opacity: .14;
+      background-image:
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    .topbar {
+      position: fixed;
+      z-index: 50;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 26px 3.2vw;
+      pointer-events: none;
+    }
+
+    .brand {
+      color: var(--pink);
+      font-size: clamp(23px, 2.1vw, 30px);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: -.035em;
+      line-height: 1;
+      text-decoration: none;
+      pointer-events: auto;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .icon-button,
+    .ticket-button,
+    .close-button,
+    .pill,
+    .book-card {
+      border: 0;
+      outline: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .icon-button,
+    .ticket-button {
+      height: 50px;
+      border: 1px solid rgba(15, 23, 42, .18);
+      background: var(--paper);
+      color: #0F172A;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, .16);
+      transition: transform 240ms var(--ease), background-color 240ms ease;
+    }
+
+    .icon-button {
+      display: grid;
+      width: 50px;
+      place-items: center;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .menu-glyph {
+      position: relative;
+      width: 14px;
+      height: 10px;
+    }
+
+    .menu-glyph::before,
+    .menu-glyph::after {
+      content: "";
+      position: absolute;
+      left: 1px;
+      width: 12px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 300ms var(--ease), top 300ms var(--ease);
+    }
+
+    .menu-glyph::before {
+      top: 2px;
+    }
+
+    .menu-glyph::after {
+      top: 7px;
+    }
+
+    [data-menu="open"] .menu-glyph::before {
+      top: 5px;
+      transform: rotate(45deg);
+    }
+
+    [data-menu="open"] .menu-glyph::after {
+      top: 5px;
+      transform: rotate(-45deg);
+    }
+
+    .ticket-button {
+      display: inline-grid;
+      min-width: 138px;
+      padding: 0 25px;
+      place-items: center;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      text-decoration: none;
+    }
+
+    .icon-button:hover,
+    .ticket-button:hover {
+      transform: translateY(-3px);
+      background: #E0F2FE;
+    }
+
+    .icon-button:focus-visible,
+    .ticket-button:focus-visible,
+    .close-button:focus-visible,
+    .pill:focus-visible,
+    .menu-link:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+    }
+
+    .hero-word {
+      position: absolute;
+      z-index: 1;
+      top: 11.5vh;
+      left: 50%;
+      margin: 0;
+      color: var(--pink);
+      font-size: clamp(184px, 22vw, 325px);
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: -.085em;
+      line-height: .84;
+      white-space: nowrap;
+      transform: translate3d(calc(-50% + var(--mx) * -.12), calc(var(--my) * -.12), 0);
+      transition: opacity 700ms ease, filter 700ms ease, transform 900ms var(--ease);
+      user-select: none;
+    }
+
+    .gallery {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      perspective: 1400px;
+      transform-style: flat;
+    }
+
+    .book-card {
+      --hover-y: 0px;
+      --local-x: 0px;
+      --local-y: 0px;
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: var(--w);
+      aspect-ratio: .672 / 1;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      transform:
+        translate3d(
+          calc(-50% + var(--local-x)),
+          calc(var(--hover-y) + var(--local-y)),
+          0
+        )
+        rotate(var(--r))
+        rotateY(var(--yaw));
+      transform-style: preserve-3d;
+      transition:
+        left 1100ms var(--ease),
+        top 1100ms var(--ease),
+        width 1100ms var(--ease),
+        opacity 500ms ease,
+        filter 500ms ease,
+        transform 520ms var(--ease);
+      will-change: transform, left, top, width;
+    }
+
+    .book-card[data-book="diagnose"] {
+      --x: 23.2%;
+      --y: 40.5%;
+      --w: min(30.5vw, 435px);
+      --r: -8deg;
+      --yaw: -7deg;
+      z-index: 1;
+    }
+
+    .book-card[data-book="learn"] {
+      --x: 50%;
+      --y: 32.2%;
+      --w: min(33vw, 470px);
+      --r: .8deg;
+      --yaw: -3deg;
+      z-index: 3;
+    }
+
+    .book-card[data-book="practise"] {
+      --x: 77%;
+      --y: 42%;
+      --w: min(30.5vw, 435px);
+      --r: 8deg;
+      --yaw: 7deg;
+      z-index: 2;
+    }
+
+    .book-card:hover,
+    .book-card[data-hovered="true"] {
+      --hover-y: -28px;
+      z-index: 8;
+    }
+
+    .book {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 800ms var(--ease);
+    }
+
+    .book-card:hover .book {
+      transform: scale(1.035) rotateX(-1.5deg);
+    }
+
+    .book-back,
+    .page-block,
+    .page-fan,
+    .front-cover,
+    .book-shadow {
+      position: absolute;
+      inset: 0;
+      border-radius: 3px 7px 7px 3px;
+    }
+
+    .book-shadow {
+      z-index: -2;
+      inset: 5% -4% -2% 4%;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, .55);
+      filter: blur(22px);
+      opacity: .72;
+      transform: translate3d(18px, 28px, -60px);
+    }
+
+    .book-back {
+      z-index: 0;
+      background: var(--cover-color);
+      box-shadow: 0 18px 30px rgba(2, 6, 23, .45);
+      transform: translate3d(7px, 1px, -26px);
+    }
+
+    .page-block {
+      z-index: 1;
+      inset: 1.7% 1.4% 1.7% 3.8%;
+      overflow: visible;
+      border: 1px solid rgba(15, 23, 42, .22);
+      border-radius: 2px 5px 5px 2px;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(15, 23, 42, .12) 0,
+          rgba(15, 23, 42, .12) 1px,
+          transparent 1px,
+          transparent 2.8px
+        ),
+        linear-gradient(90deg, #CBD5E1 0%, #FFFFFF 14%, #E0F2FE 87%, #BAE6FD 100%);
+      box-shadow: 7px 5px 16px rgba(2, 6, 23, .26);
+      transform: translate3d(7px, 1px, -12px);
+      transition: transform 1100ms var(--ease), inset 1100ms var(--ease);
+    }
+
+    .page-block::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      right: 1px;
+      left: 1px;
+      height: 8px;
+      border-radius: 2px 4px 0 0;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #CBD5E1 0,
+          #CBD5E1 2px,
+          #FFFFFF 2px,
+          #FFFFFF 5px
+        );
+      transform: skewX(-8deg);
+      transform-origin: bottom left;
+    }
+
+    .page-block::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -7px;
+      width: 8px;
+      height: 100%;
+      border-radius: 0 4px 4px 0;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          #BAE6FD 0,
+          #BAE6FD 1px,
+          #FFFFFF 1px,
+          #FFFFFF 3px
+        );
+      box-shadow: 3px 2px 7px rgba(2, 6, 23, .20);
+      transform: skewY(-2deg);
+      transform-origin: left center;
+    }
+
+    .page-fan {
+      z-index: 2;
+      inset: 2.4% 2% 2.4% 4.3%;
+      pointer-events: none;
+      transform-style: preserve-3d;
+    }
+
+    .page-fan i {
+      position: absolute;
+      inset: 0;
+      display: block;
+      border: 1px solid rgba(15, 23, 42, .20);
+      border-radius: 2px 5px 5px 2px;
+      background:
+        linear-gradient(90deg, rgba(2, 132, 199, .18), transparent 9%),
+        repeating-linear-gradient(
+          0deg,
+          #FFFFFF 0,
+          #FFFFFF 2px,
+          #E0F2FE 2px,
+          #E0F2FE 3px
+        );
+      box-shadow: 3px 5px 10px rgba(15, 23, 42, .10);
+      opacity: 0;
+      transform: translate3d(0, 0, 0) rotateY(0);
+      transform-origin: 1.5% center;
+      transition: opacity 500ms ease, transform 1200ms var(--ease);
+    }
+
+    .front-cover {
+      z-index: 3;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, .25);
+      background-color: var(--cover-color);
+      background-image: linear-gradient(155deg, rgba(255, 255, 255, .20), rgba(255, 255, 255, 0) 42%), radial-gradient(circle at 82% 12%, rgba(224, 242, 254, .30), transparent 46%);
+      background-position: center;
+      background-size: cover;
+      box-shadow:
+        0 25px 38px rgba(2, 6, 23, .45),
+        inset -12px 0 18px rgba(0, 0, 0, .16),
+        inset 4px 0 9px rgba(255, 255, 255, .12);
+      transform: translate3d(0, 0, 12px);
+      transform-origin: 1.5% center;
+      transform-style: preserve-3d;
+      transition: transform 1200ms var(--ease), box-shadow 600ms ease;
+    }
+
+    .front-cover::before {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 5.5%;
+      background:
+        linear-gradient(
+          90deg,
+          rgba(0, 0, 0, .35),
+          rgba(255, 255, 255, .08) 35%,
+          rgba(0, 0, 0, .12) 75%,
+          transparent
+        );
+      mix-blend-mode: multiply;
+      opacity: .8;
+    }
+
+    .front-cover::after {
+      content: "";
+      position: absolute;
+      z-index: 4;
+      inset: 0;
+      border: 3px solid rgba(255, 255, 255, .04);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+
+
+    .cover-copy {
+      position: absolute;
+      z-index: 2;
+      inset: 5.8% 7.5% 5.5%;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr auto;
+      align-content: start;
+      color: var(--cover-ink);
+      text-align: center;
+      text-shadow: 0 1px 0 rgba(15, 23, 42, .24);
+    }
+
+    .cover-kicker {
+      font-size: clamp(8px, .72vw, 11px);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .cover-title {
+      margin-top: 2.2%;
+      font-size: clamp(35px, 4.3vw, 64px);
+      font-weight: 600;
+      letter-spacing: -.055em;
+      line-height: .9;
+    }
+
+    .cover-subtitle {
+      margin-top: 3%;
+      font-size: clamp(10px, 1.05vw, 15px);
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: .035em;
+    }
+
+    .cover-footer {
+      align-self: end;
+      padding-top: 3%;
+      border-top: 1px solid currentColor;
+      font-size: clamp(7px, .62vw, 9px);
+      font-weight: 700;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .book-card[data-book="diagnose"] .cover-copy {
+      --cover-ink: #FFFFFF;
+    }
+
+    .book-card[data-book="learn"] .cover-copy {
+      --cover-ink: #FFFFFF;
+    }
+
+    .book-card[data-book="practise"] .cover-copy {
+      --cover-ink: #E0F2FE;
+    }
+
+    .open-badge {
+      position: absolute;
+      z-index: 6;
+      top: 47%;
+      left: 50%;
+      display: grid;
+      width: 94px;
+      height: 66px;
+      place-items: center;
+      color: #0F172A;
+      background: var(--coral);
+      clip-path: polygon(
+        3% 22%, 10% 8%, 25% 7%, 38% 1%, 51% 6%, 66% 2%,
+        77% 10%, 92% 11%, 96% 26%, 100% 39%, 95% 52%, 99% 67%,
+        88% 79%, 83% 93%, 68% 94%, 55% 100%, 42% 94%, 27% 98%,
+        17% 88%, 4% 84%, 5% 69%, 0 57%, 5% 43%, 1% 34%
+      );
+      font-size: 11px;
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: .12em;
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(.76) rotate(-3deg);
+      transition: opacity 260ms ease, transform 420ms var(--ease), filter 260ms ease;
+      pointer-events: none;
+    }
+
+    .book-card:hover .open-badge,
+    .book-card[data-hovered="true"] .open-badge,
+    .book-card:focus-visible .open-badge {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1) rotate(-3deg);
+    }
+
+    .book-card:focus-visible {
+      outline: 0;
+    }
+
+    .book-card:focus-visible .open-badge {
+      filter:
+        drop-shadow(0 7px 12px rgba(29, 22, 14, .34))
+        drop-shadow(0 0 8px rgba(249, 115, 22, .35));
+    }
+
+    .detail-panel {
+      position: absolute;
+      z-index: 12;
+      top: 14.5%;
+      right: 4.5%;
+      width: min(47.5%, 650px);
+      opacity: 0;
+      transition: opacity 520ms ease 280ms;
+      pointer-events: none;
+    }
+
+    .detail-title {
+      margin: 0 0 24px;
+      color: var(--pink);
+      font-size: clamp(52px, 5.7vw, 82px);
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: .96;
+    }
+
+    .detail-description {
+      max-width: 600px;
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(14px, 1.28vw, 17px);
+      line-height: 1.64;
+    }
+
+    .detail-scroll {
+      max-height: clamp(340px, calc(100svh - 450px), 600px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 0 22px 76px 0;
+      -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 0,
+        #000 calc(100% - 76px),
+        transparent 100%
+      );
+      mask-image: linear-gradient(
+        to bottom,
+        #000 0,
+        #000 calc(100% - 76px),
+        transparent 100%
+      );
+      scrollbar-color: rgba(198, 139, 140, .76) rgba(73, 66, 49, .35);
+      scrollbar-width: thin;
+    }
+
+    .detail-scroll:focus-visible {
+      border-radius: 8px;
+      outline: 1px solid rgba(231, 184, 185, .7);
+      outline-offset: 8px;
+    }
+
+    .detail-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .detail-scroll::-webkit-scrollbar-track {
+      border-radius: 999px;
+      background: rgba(73, 66, 49, .35);
+    }
+
+    .detail-scroll::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: rgba(198, 139, 140, .76);
+    }
+
+    .doc-section {
+      margin-top: 26px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(56, 189, 248, .25);
+    }
+
+    .doc-label {
+      margin: 0 0 16px;
+      color: var(--pink);
+      font-size: 12px;
+      font-style: italic;
+      font-weight: 700;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .doc-steps {
+      display: grid;
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: guide-step;
+    }
+
+    .doc-steps li {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 12px;
+      counter-increment: guide-step;
+    }
+
+    .doc-steps li::before {
+      content: counter(guide-step, decimal-leading-zero);
+      padding-top: 2px;
+      color: rgba(231, 184, 185, .7);
+      font-size: 12px;
+      font-style: italic;
+      letter-spacing: .08em;
+    }
+
+    .doc-step-copy {
+      display: grid;
+      gap: 4px;
+    }
+
+    .doc-step-copy strong {
+      color: #E0F2FE;
+      font-size: 15px;
+      font-style: italic;
+      font-weight: 650;
+    }
+
+    .doc-step-copy span,
+    .doc-review {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.58;
+    }
+
+    .prompt-block {
+      padding: 17px 18px;
+      border: 1px solid rgba(56, 189, 248, .25);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, .72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+    }
+
+    .prompt-block code {
+      color: #E0F2FE;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.58;
+      white-space: pre-wrap;
+    }
+
+    .doc-review {
+      margin: 0;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: max-content 1px max-content 1fr;
+      align-items: center;
+      gap: clamp(16px, 2vw, 27px);
+      margin-top: 22px;
+      color: var(--pink);
+    }
+
+    .stars {
+      display: flex;
+      gap: 8px;
+      font-size: 24px;
+      letter-spacing: .02em;
+      line-height: 1;
+    }
+
+    .stars .dim {
+      color: #64748B;
+    }
+
+    .meta-divider {
+      width: 1px;
+      height: 26px;
+      background: rgba(224, 242, 254, .28);
+    }
+
+    .review-source,
+    .year {
+      color: #CBD5E1;
+      font-size: 18px;
+      font-style: italic;
+      font-weight: 650;
+    }
+
+    .year {
+      justify-self: end;
+    }
+
+    .detail-rule {
+      height: 1px;
+      margin: 10px 0 22px;
+      border: 0;
+      background: rgba(224, 242, 254, .24);
+    }
+
+    .bottom-dock {
+      position: fixed;
+      z-index: 24;
+      right: 4.5%;
+      bottom: 28px;
+      width: min(47.5%, 650px);
+    }
+
+    .bottom-dock .meta-row {
+      margin: 0 10px;
+    }
+
+    .bottom-dock .detail-rule {
+      margin: 10px 8px 14px;
+    }
+
+    .action-rail {
+      --action-inset: 8px;
+      display: flex;
+      align-items: center;
+      gap: var(--action-inset);
+      width: 100%;
+      padding: var(--action-inset);
+      border: 1px solid rgba(255, 255, 255, .10);
+      border-radius: 32px;
+      background: rgba(15, 23, 42, .88);
+      box-shadow: 0 16px 32px rgba(2, 6, 23, .35);
+      backdrop-filter: blur(12px);
+    }
+
+    .pill {
+      display: inline-flex;
+      flex: 1 1 0;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 58px;
+      padding: 0 18px;
+      border-radius: 24px;
+      background: var(--periwinkle);
+      color: #0F172A;
+      cursor: pointer;
+      font-size: 15px;
+      font-style: italic;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 220ms var(--ease), filter 220ms ease, background 220ms ease;
+    }
+
+    .pill:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .pill.language {
+      gap: 10px;
+      background: var(--paper);
+    }
+
+    .pill.language svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .pill.icon-only {
+      flex: 0 0 58px;
+      width: 58px;
+      min-width: 58px;
+      padding: 0;
+      background: #E0F2FE;
+      color: #0F172A;
+    }
+
+    .pill.icon-only svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      transition: fill 220ms ease;
+    }
+
+    .pill.icon-only[aria-pressed="true"] svg {
+      fill: var(--coral);
+      stroke: var(--coral);
+    }
+
+    .close-button {
+      position: absolute;
+      z-index: 52;
+      top: 30px;
+      left: 50%;
+      display: grid;
+      width: 54px;
+      height: 54px;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, .26);
+      border-radius: 50%;
+      background: rgba(15, 23, 42, .45);
+      color: var(--paper);
+      cursor: pointer;
+      font-size: 27px;
+      font-weight: 200;
+      opacity: 0;
+      transform: translate3d(-50%, -18px, 0) rotate(-45deg);
+      transition: opacity 400ms ease, transform 620ms var(--ease), background 220ms ease;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .close-button:hover {
+      background: rgba(255, 255, 255, .08);
+    }
+
+
+
+
+
+
+
+
+
+
+    .menu-layer {
+      position: fixed;
+      z-index: 40;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(circle at 50% 47%, rgba(2, 132, 199, .20), transparent 42%),
+        rgba(2, 6, 23, .95);
+      opacity: 0;
+      transition: opacity 460ms ease;
+      pointer-events: none;
+      backdrop-filter: blur(18px);
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .menu-link {
+      display: inline-block;
+      color: var(--pink);
+      font-size: clamp(56px, 7.5vw, 108px);
+      font-style: italic;
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: 1.05;
+      text-decoration: none;
+      transform: translateY(24px);
+      transition: color 200ms ease, transform 500ms var(--ease);
+    }
+
+    .menu-link:hover {
+      color: #fff;
+    }
+
+    [data-menu="open"] .menu-layer {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    [data-menu="open"] .menu-link {
+      transform: translateY(0);
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 80;
+      bottom: 22px;
+      left: 50%;
+      max-width: calc(100vw - 32px);
+      padding: 12px 18px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, .92);
+      color: var(--paper);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, .22);
+      font-size: 13px;
+      font-weight: 650;
+      opacity: 0;
+      transform: translate(-50%, 20px);
+      transition: opacity 250ms ease, transform 350ms var(--ease);
+      pointer-events: none;
+      backdrop-filter: blur(12px);
+    }
+
+    .toast[data-show="true"] {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    [data-mode="detail"] .hero-word {
+      opacity: 0;
+      filter: blur(16px);
+      transform: translate3d(-50%, -34px, 0) scale(.9);
+    }
+
+    [data-mode="detail"] .book-card:not(.selected) {
+      opacity: 0;
+      filter: blur(10px);
+      transform: translate3d(-50%, 60vh, -200px) rotate(var(--r)) scale(.8);
+      pointer-events: none;
+    }
+
+    [data-mode="detail"] .book-card.selected {
+      --hover-y: 0px;
+      --local-x: 0px;
+      --local-y: 0px;
+      --detail-yaw: -5deg;
+      --detail-pitch: 0deg;
+      left: 27%;
+      top: 50%;
+      width: min(30vw, 415px);
+      z-index: 14;
+      cursor: default;
+      transform: translate3d(-50%, -50%, 0) rotate(-3deg);
+      pointer-events: none;
+    }
+
+    [data-mode="detail"] .book-card.selected .book {
+      transform: scale(1.02) rotateX(var(--detail-pitch)) rotateY(var(--detail-yaw));
+      transition-duration: 170ms;
+      transition-timing-function: cubic-bezier(.2, .78, .2, 1);
+    }
+
+    [data-mode="detail"] .book-card.selected .front-cover {
+      box-shadow:
+        25px 26px 44px rgba(2, 6, 23, .40),
+        inset -12px 0 18px rgba(0, 0, 0, .13),
+        inset 4px 0 9px rgba(255, 255, 255, .1);
+      transform: translate3d(0, 0, 18px) rotateY(-29deg);
+    }
+
+    [data-mode="detail"] .book-card.selected .page-block {
+      inset: 1.9% 1.5% 1.9% 4.4%;
+      transform: translate3d(6px, 1px, -11px);
+    }
+
+    [data-mode="detail"] .book-card.selected .page-fan i {
+      opacity: 1;
+    }
+
+    [data-mode="detail"] .book-card.selected .page-fan i:nth-child(1) {
+      transform: translate3d(0, 0, 10px) rotateY(-4deg);
+    }
+
+    [data-mode="detail"] .book-card.selected .page-fan i:nth-child(2) {
+      transform: translate3d(0, 0, 11px) rotateY(-8deg);
+    }
+
+    [data-mode="detail"] .book-card.selected .page-fan i:nth-child(3) {
+      transform: translate3d(0, 0, 12px) rotateY(-12deg);
+    }
+
+    [data-mode="detail"] .book-card.selected .page-fan i:nth-child(4) {
+      transform: translate3d(0, 0, 13px) rotateY(-16deg);
+    }
+
+    [data-mode="detail"] .book-card.selected .open-badge {
+      opacity: 0;
+    }
+
+    [data-mode="detail"] .detail-panel {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    [data-mode="gallery"] .detail-panel {
+      transition-duration: 160ms;
+      transition-delay: 0ms;
+    }
+
+    [data-mode="detail"] .close-button {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) rotate(0);
+      pointer-events: auto;
+    }
+
+
+    @media (max-width: 900px) {
+      body {
+        overflow: auto;
+      }
+
+      .stage {
+        min-height: 100svh;
+        overflow: hidden;
+      }
+
+      .topbar {
+        padding: 20px;
+      }
+
+      .icon-button,
+      .ticket-button {
+        height: 44px;
+      }
+
+      .icon-button {
+        width: 44px;
+      }
+
+      .ticket-button {
+        min-width: auto;
+        padding: 0 18px;
+      }
+
+      .hero-word {
+        top: 17vh;
+        font-size: clamp(128px, 28vw, 230px);
+      }
+
+      .book-card[data-book="diagnose"] {
+        --x: 26%;
+        --y: 44%;
+        --w: min(44vw, 360px);
+      }
+
+      .book-card[data-book="learn"] {
+        --x: 50%;
+        --y: 41%;
+        --w: min(48vw, 395px);
+      }
+
+      .book-card[data-book="practise"] {
+        --x: 74%;
+        --y: 45%;
+        --w: min(44vw, 360px);
+      }
+
+      [data-mode="detail"] .stage {
+        min-height: calc(100svh + 760px);
+        overflow-y: auto;
+      }
+
+      [data-mode="detail"] .book-card.selected {
+        left: 50%;
+        top: 50svh;
+        width: min(58vw, 340px);
+      }
+
+      .detail-panel {
+        top: calc(100svh + 48px);
+        right: 7%;
+        left: 7%;
+        width: auto;
+        padding-bottom: 130px;
+      }
+
+      .detail-scroll {
+        max-height: min(500px, calc(100svh - 310px));
+      }
+
+      .detail-title {
+        font-size: clamp(48px, 10vw, 70px);
+      }
+
+      .bottom-dock {
+        right: 20px;
+        bottom: 20px;
+        left: 20px;
+        width: auto;
+      }
+
+      .action-rail {
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .action-rail::-webkit-scrollbar {
+        display: none;
+      }
+
+      .pill {
+        min-width: 132px;
+      }
+
+      .pill.icon-only {
+        min-width: 58px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand {
+        font-size: 22px;
+      }
+
+      .ticket-button {
+        display: none;
+      }
+
+      .hero-word {
+        top: 36vh;
+        font-size: clamp(52px, 20vw, 92px);
+      }
+
+      .book-card[data-book="diagnose"] {
+        --x: 29%;
+        --y: 52%;
+        --w: 44vw;
+      }
+
+      .book-card[data-book="learn"] {
+        --x: 50%;
+        --y: 49%;
+        --w: 50vw;
+      }
+
+      .book-card[data-book="practise"] {
+        --x: 71%;
+        --y: 52%;
+        --w: 44vw;
+      }
+
+      [data-mode="detail"] .stage {
+        min-height: calc(100svh + 760px);
+      }
+
+      [data-mode="detail"] .book-card.selected {
+        width: min(67vw, 315px);
+      }
+
+      .detail-panel {
+        right: 20px;
+        left: 20px;
+      }
+
+      .detail-scroll {
+        padding-right: 14px;
+      }
+
+      .pill {
+        min-width: 0;
+        min-height: 54px;
+        padding: 0 10px;
+        font-size: 12px;
+      }
+
+      .pill.language svg {
+        display: none;
+      }
+
+      .pill.icon-only {
+        flex-basis: 54px;
+        width: 54px;
+        min-width: 54px;
+      }
+
+      .meta-row {
+        grid-template-columns: max-content 1px 1fr;
+      }
+
+      .year {
+        display: none;
+      }
+
+      .close-button {
+        top: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        transition-delay: 0ms !important;
+      }
+    }
+
+    .hero-copy {
+      position: absolute;
+      z-index: 6;
+      top: 92px;
+      left: 50%;
+      width: min(720px, 90vw);
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      transition: opacity 400ms ease;
+    }
+
+    .hero-copy p {
+      max-width: 640px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: clamp(14px, 1.5vw, 18px);
+      line-height: 1.55;
+    }
+
+    .hero-copy strong {
+      color: var(--pink-bright);
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .hero-ctas .ticket-button {
+      display: inline-grid;
+      pointer-events: auto;
+    }
+
+    .ticket-button.cta-primary {
+      border-color: rgba(255, 255, 255, .18);
+      background: var(--pink);
+      color: #FFFFFF;
+    }
+
+    .ticket-button.cta-secondary {
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .pill.cta-primary {
+      background: var(--pink);
+      color: #FFFFFF;
+    }
+
+    .book-card[data-book="practise"] .cover-footer {
+      color: var(--coral);
+    }
+
+    [data-mode="detail"] .hero-copy {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    [data-mode="detail"] .hero-ctas .ticket-button {
+      pointer-events: none;
+    }
+
+    @media (max-width: 560px) {
+      .hero-copy {
+        top: 76px;
+        width: min(720px, 92vw);
+      }
+
+      .hero-copy p {
+        font-size: 13px;
+      }
+
+      .hero-ctas {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .hero-ctas .ticket-button {
+        width: min(300px, 84vw);
+        min-width: 0;
+      }
+
+      .cover-title {
+        font-size: clamp(22px, 7.5vw, 34px);
+      }
+
+      .cover-subtitle {
+        font-size: clamp(8px, 2.4vw, 11px);
+      }
+
+      .cover-footer {
+        font-size: 7px;
+        letter-spacing: .1em;
+      }
+
+      .cover-kicker {
+        font-size: 8px;
+      }
+    }
+  </style>
+</head>
+<body data-mode="gallery" data-menu="closed">
+  <main class="stage" aria-label="Clario interactive learning stages">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Clario home">Clario</a>
+      <div class="nav-actions">
+        <button class="icon-button" id="menuButton" type="button" aria-label="Open menu" aria-expanded="false">
+          <span class="menu-glyph" aria-hidden="true"></span>
+        </button>
+        <button class="ticket-button cta-primary" type="button" data-clario-cta="start-learning">Start learning</button>
+      </div>
+    </header>
+    <div class="hero-copy">
+      <p>For <strong>every learner</strong> · Clario adapts to your knowledge level, pace and study material — upload your notes, diagnose gaps, learn each concept, and practise until you truly understand, not just memorise.</p>
+      <div class="hero-ctas">
+        <button class="ticket-button cta-primary" type="button" data-clario-cta="start-learning">Start learning</button>
+        <button class="ticket-button cta-secondary" type="button" data-clario-cta="explore-how-it-works">Explore how it works</button>
+      </div>
+    </div>
+
+
+    <h1 class="hero-word" aria-hidden="true">Clario</h1>
+
+    <section class="gallery" aria-label="Clario learning stages">
+      <button
+        class="book-card"
+        type="button"
+        data-book="diagnose" aria-label="Open Diagnose details" style="--cover-color: #075985;"
+      >
+        <span class="book" aria-hidden="true">
+          <span class="book-shadow"></span>
+          <span class="book-back"></span>
+          <span class="page-block"></span>
+          <span class="page-fan"><i></i><i></i><i></i><i></i></span>
+          <span class="front-cover">
+            <span class="cover-copy">
+              <span class="cover-kicker">Step 01 · Upload &amp; check</span>
+              <span class="cover-title">Diagnose</span>
+              <span class="cover-subtitle">Find your knowledge gaps</span>
+              <span></span>
+              <span class="cover-footer">Upload · Questions · Gaps</span>
+            </span>
+          </span>
+          <span class="open-badge">Explore</span>
+        </span>
+      </button>
+
+      <button
+        class="book-card"
+        type="button"
+        data-book="learn" aria-label="Open Learn details" style="--cover-color: #0284C7;"
+      >
+        <span class="book" aria-hidden="true">
+          <span class="book-shadow"></span>
+          <span class="book-back"></span>
+          <span class="page-block"></span>
+          <span class="page-fan"><i></i><i></i><i></i><i></i></span>
+          <span class="front-cover">
+            <span class="cover-copy">
+              <span class="cover-kicker">Step 02 · Understand</span>
+              <span class="cover-title">Learn</span>
+              <span class="cover-subtitle">Concepts, simply explained</span>
+              <span></span>
+              <span class="cover-footer">Your material · Examples · Follow-ups</span>
+            </span>
+          </span>
+          <span class="open-badge">Explore</span>
+        </span>
+      </button>
+
+      <button
+        class="book-card"
+        type="button"
+        data-book="practise" aria-label="Open Practise details" style="--cover-color: #0F172A;"
+      >
+        <span class="book" aria-hidden="true">
+          <span class="book-shadow"></span>
+          <span class="book-back"></span>
+          <span class="page-block"></span>
+          <span class="page-fan"><i></i><i></i><i></i><i></i></span>
+          <span class="front-cover">
+            <span class="cover-copy">
+              <span class="cover-kicker">Step 03 · Strengthen</span>
+              <span class="cover-title">Practise</span>
+              <span class="cover-subtitle">Questions that adapt to you</span>
+              <span></span>
+              <span class="cover-footer">Reasoning · Feedback · Progress</span>
+            </span>
+          </span>
+          <span class="open-badge">Explore</span>
+        </span>
+      </button>
+    </section>
+
+    <section class="detail-panel" id="detailPanel" aria-live="polite" aria-hidden="true" inert>
+      <h2 class="detail-title" id="detailTitle">Diagnose</h2>
+      <div class="detail-scroll" id="detailScroll" tabindex="0" aria-label="Clario stage guide">
+        <p class="detail-description" id="detailDescription"></p>
+        <section class="doc-section" aria-labelledby="gettingStartedLabel">
+          <p class="doc-label" id="gettingStartedLabel">Your learning steps</p>
+          <ol class="doc-steps" id="detailSteps"></ol>
+        </section>
+        <section class="doc-section" aria-labelledby="firstPromptLabel">
+          <p class="doc-label" id="firstPromptLabel">Try asking Clario</p>
+          <div class="prompt-block"><code id="detailPrompt"></code></div>
+        </section>
+        <section class="doc-section" aria-labelledby="reviewLabel">
+          <p class="doc-label" id="reviewLabel">Check your understanding</p>
+          <p class="doc-review" id="detailReview"></p>
+        </section>
+      </div>
+      <div class="bottom-dock">
+        <div class="meta-row" aria-label="Progress and stage">
+          <div class="stars" aria-label="Progress">
+            <span>✦</span><span>✦</span><span>✦</span><span>✦</span><span class="dim">◇</span>
+          </div>
+          <span class="meta-divider" aria-hidden="true"></span>
+          <span class="review-source">Track progress</span>
+          <span class="year" id="detailYear">01 / Diagnose</span>
+        </div>
+        <hr class="detail-rule">
+        <div class="action-rail" aria-label="Stage actions">
+          <span class="pill language" aria-label="For all learners">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M3 12h18M12 3c2.2 2.4 3.3 5.4 3.3 9S14.2 18.6 12 21c-2.2-2.4-3.3-5.4-3.3-9S9.8 5.4 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+            All learners
+          </span>
+          <button class="pill cta-primary" id="detailCta" type="button" data-clario-cta="start-learning">Start learning</button>
+          <button class="pill" type="button" data-clario-cta="explore-how-it-works">Explore how it works</button>
+          <button class="pill icon-only" id="saveButton" type="button" aria-label="Save stage for revision" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6.8 4.2h10.4v15.6L12 16.6l-5.2 3.2V4.2Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <button class="close-button" id="closeButton" type="button" aria-label="Close detail view" tabindex="-1">×</button>
+
+
+    <nav class="menu-layer" id="menuLayer" aria-label="Site menu" inert>
+      <ul class="menu-list">
+        <li><a class="menu-link" href="#" data-menu-close data-clario-stage="diagnose">Diagnose</a></li>
+        <li><a class="menu-link" href="#" data-menu-close data-clario-stage="learn">Learn</a></li>
+        <li><a class="menu-link" href="#" data-menu-close data-clario-stage="practise">Practise</a></li>
+        <li><a class="menu-link" href="#" data-menu-close data-clario-cta="start-learning">Start learning</a></li>
+      </ul>
+    </nav>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const books = {
+        diagnose: {
+          title: "Diagnose",
+          year: "01 / Diagnose",
+          cta: "Diagnose my gaps",
+          description:
+            "Upload your notes, textbook pages or past-paper questions. Clario maps the concepts inside your own material and checks what you truly understand, so knowledge gaps are found before the exam — not after it.",
+          steps: [
+            {
+              title: "Upload your study material",
+              body: "Add a chapter, your class notes or a past-paper question. Clario reads the concepts in your material, not just the words."
+            },
+            {
+              title: "Answer linked questions",
+              body: "Short questions probe the idea behind each topic, so a memorised line cannot hide a weak concept."
+            },
+            {
+              title: "Find your gaps",
+              body: "See which topics you can explain confidently, which you only recognise, and which to revisit first."
+            },
+            {
+              title: "Start at the right place",
+              body: "Begin with the weakest connected concept, in an order that fits your class and your revision plan."
+            }
+          ],
+          prompt:
+            "From my Chapter 4 notes, which concepts am I likely to confuse — and why?",
+          review:
+            "Reassess after every session. A topic counts as understood only when you can explain it in your own words and apply it to a question you have not seen before."
+        },
+        learn: {
+          title: "Learn",
+          year: "02 / Learn",
+          cta: "Start learning",
+          description:
+            "Clario teaches each concept from your own uploaded material in simple steps, with examples connected to what you are already studying — personalised to you, not a generic lecture.",
+          steps: [
+            {
+              title: "Start from your material",
+              body: "Explanations are built around your textbook pages and notes, so new ideas attach to what you have already been taught."
+            },
+            {
+              title: "Learn in small steps",
+              body: "Each idea is broken into a short sequence you can follow at your own pace, with no step quietly skipped."
+            },
+            {
+              title: "Ask follow-up questions",
+              body: "If a step does not click, ask “why?” and Clario re-teaches the same concept with a simpler example instead of repeating itself."
+            },
+            {
+              title: "See it applied",
+              body: "Worked examples show the concept being used, so understanding connects directly to solving real questions."
+            }
+          ],
+          prompt:
+            "Explain this theorem using the example from my textbook, then ask me one question about it.",
+          review:
+            "Check your understanding before moving on: explain the concept back in your own words, and ask Clario to correct any step you glossed over."
+        },
+        practise: {
+          title: "Practise",
+          year: "03 / Practise",
+          cta: "Practise now",
+          description:
+            "Adaptive questions evaluate your reasoning, not just your final answer. Clario spots misconceptions, corrects the shortcut behind a wrong answer, and strengthens the concept step by step.",
+          steps: [
+            {
+              title: "Answer in your own words",
+              body: "Write your working and reasoning, so Clario can see how you reached the answer — not only what you answered."
+            },
+            {
+              title: "Get feedback on reasoning",
+              body: "Feedback identifies exactly where the logic slipped, whether it was a concept gap, a careless step or a common misconception."
+            },
+            {
+              title: "Fix the misconception",
+              body: "A short, targeted correction addresses the wrong shortcut directly, then re-tests the same idea in a fresh form."
+            },
+            {
+              title: "Practise adaptively",
+              body: "The next question targets your weakest remaining point, and progress tracking shows whether the concept is now secure."
+            }
+          ],
+          prompt:
+            "Give me a new problem on this topic and check my working step by step.",
+          review:
+            "Track accuracy and reasoning over time. Reassess each topic until a fresh question no longer exposes the old misconception."
+        }
+      };
+
+      const body = document.body;
+      const stage = document.querySelector(".stage");
+      const cards = [...document.querySelectorAll(".book-card")];
+      const detailPanel = document.querySelector("#detailPanel");
+      const detailTitle = document.querySelector("#detailTitle");
+      const detailScroll = document.querySelector("#detailScroll");
+      const detailDescription = document.querySelector("#detailDescription");
+      const detailSteps = document.querySelector("#detailSteps");
+      const detailPrompt = document.querySelector("#detailPrompt");
+      const detailReview = document.querySelector("#detailReview");
+      const detailYear = document.querySelector("#detailYear");
+      const detailCta = document.querySelector("#detailCta");
+      const closeButton = document.querySelector("#closeButton");
+      const menuButton = document.querySelector("#menuButton");
+      const menuLayer = document.querySelector("#menuLayer");
+      const saveButton = document.querySelector("#saveButton");
+      const toast = document.querySelector("#toast");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let selectedCard = null;
+      let toastTimer = 0;
+      let frame = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+      let pointerClientX = -10000;
+      let pointerClientY = -10000;
+
+      function showToast(message) {
+        window.clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.dataset.show = "true";
+        toastTimer = window.setTimeout(() => {
+          toast.dataset.show = "false";
+        }, 1800);
+      }
+
+
+      function postClarioCta(action) {
+        window.parent.postMessage({ type: "clario:cta", action }, window.location.origin);
+      }
+
+      function updateParallax() {
+        frame = 0;
+        if (reducedMotion.matches) return;
+
+        if (body.dataset.mode === "detail" && selectedCard) {
+          const bounds = selectedCard.getBoundingClientRect();
+          const bookCenterX = bounds.left + bounds.width / 2;
+          const bookCenterY = bounds.top + bounds.height / 2;
+          const isPointerInViewport =
+            pointerClientX >= 0 &&
+            pointerClientX <= window.innerWidth &&
+            pointerClientY >= 0 &&
+            pointerClientY <= window.innerHeight;
+          const horizontalReach = pointerClientX < bookCenterX
+            ? Math.max(bookCenterX, 1)
+            : Math.max(window.innerWidth - bookCenterX, 1);
+          const verticalReach = pointerClientY < bookCenterY
+            ? Math.max(bookCenterY, 1)
+            : Math.max(window.innerHeight - bookCenterY, 1);
+          const viewportX = isPointerInViewport
+            ? Math.max(-1, Math.min(1, (pointerClientX - bookCenterX) / horizontalReach))
+            : -5 / 16;
+          const viewportY = isPointerInViewport
+            ? Math.max(-1, Math.min(1, (pointerClientY - bookCenterY) / verticalReach))
+            : 0;
+          selectedCard.style.setProperty("--detail-yaw", `${viewportX * 16}deg`);
+          selectedCard.style.setProperty("--detail-pitch", `${viewportY * -10}deg`);
+          selectedCard.dataset.orbiting = String(isPointerInViewport);
+          return;
+        }
+
+        if (body.dataset.mode !== "gallery") return;
+
+        document.documentElement.style.setProperty("--mx", `${pointerX * 11}px`);
+        document.documentElement.style.setProperty("--my", `${pointerY * 8}px`);
+
+        cards.forEach((card, index) => {
+          const depth = index === 1 ? 1 : .58;
+          card.style.setProperty("--local-x", `${pointerX * 15 * depth}px`);
+          card.style.setProperty("--local-y", `${pointerY * 9 * depth}px`);
+        });
+      }
+
+      function selectBook(card) {
+        if (body.dataset.mode === "detail") return;
+        const data = books[card.dataset.book];
+        if (!data) return;
+
+        selectedCard = card;
+        selectedCard.style.setProperty("--detail-yaw", "-5deg");
+        selectedCard.style.setProperty("--detail-pitch", "0deg");
+        selectedCard.dataset.orbiting = "false";
+        detailTitle.textContent = data.title;
+        detailDescription.textContent = data.description;
+        detailSteps.replaceChildren(...data.steps.map((step) => {
+          const item = document.createElement("li");
+          const copy = document.createElement("span");
+          const title = document.createElement("strong");
+          const bodyCopy = document.createElement("span");
+          copy.className = "doc-step-copy";
+          title.textContent = step.title;
+          bodyCopy.textContent = step.body;
+          copy.append(title, bodyCopy);
+          item.append(copy);
+          return item;
+        }));
+        detailPrompt.textContent = data.prompt;
+        detailReview.textContent = data.review;
+        detailScroll.scrollTop = 0;
+        detailYear.textContent = data.year;
+          detailCta.textContent = data.cta;
+        cards.forEach((item) => item.classList.toggle("selected", item === card));
+        cards.forEach((item) => { item.tabIndex = -1; });
+        body.dataset.mode = "detail";
+                detailPanel.setAttribute("aria-hidden", "false");
+        detailPanel.inert = false;
+        closeButton.tabIndex = 0;
+        saveButton.setAttribute("aria-pressed", "false");
+        window.setTimeout(() => {
+          closeButton.focus({ preventScroll: true });
+          if (window.innerWidth > 900) stage.scrollTop = 0;
+        }, reducedMotion.matches ? 0 : 700);
+      }
+
+      function closeDetail() {
+        if (body.dataset.mode !== "detail") return;
+        body.dataset.mode = "gallery";
+                detailPanel.setAttribute("aria-hidden", "true");
+        detailPanel.inert = true;
+        closeButton.tabIndex = -1;
+        const lastCard = selectedCard;
+        lastCard?.style.setProperty("--detail-yaw", "-5deg");
+        lastCard?.style.setProperty("--detail-pitch", "0deg");
+        if (lastCard) lastCard.dataset.orbiting = "false";
+        window.setTimeout(() => {
+          cards.forEach((card) => card.classList.remove("selected"));
+          cards.forEach((card) => { card.tabIndex = 0; });
+          selectedCard = null;
+          lastCard?.focus({ preventScroll: true });
+          if (window.innerWidth > 900) stage.scrollTop = 0;
+        }, reducedMotion.matches ? 0 : 700);
+      }
+
+      function toggleMenu(force) {
+        const willOpen = typeof force === "boolean"
+          ? force
+          : body.dataset.menu !== "open";
+        body.dataset.menu = willOpen ? "open" : "closed";
+        menuLayer.inert = !willOpen;
+        menuButton.setAttribute("aria-expanded", String(willOpen));
+        menuButton.setAttribute("aria-label", willOpen ? "Close menu" : "Open menu");
+      }
+
+      cards.forEach((card) => {
+        card.addEventListener("click", () => selectBook(card));
+        card.addEventListener("pointerenter", () => card.dataset.hovered = "true");
+        card.addEventListener("pointerleave", () => card.dataset.hovered = "false");
+      });
+
+
+      
+      window.addEventListener("pointermove", (event) => {
+        pointerX = event.clientX / window.innerWidth - .5;
+        pointerY = event.clientY / window.innerHeight - .5;
+        pointerClientX = event.clientX;
+        pointerClientY = event.clientY;
+        if (!frame) frame = window.requestAnimationFrame(updateParallax);
+      }, { passive: true });
+
+      window.addEventListener("pointerleave", () => {
+        pointerX = 0;
+        pointerY = 0;
+        pointerClientX = -10000;
+        pointerClientY = -10000;
+        if (!frame) frame = window.requestAnimationFrame(updateParallax);
+      });
+
+      closeButton.addEventListener("click", closeDetail);
+      menuButton.addEventListener("click", () => toggleMenu());
+
+      saveButton.addEventListener("click", () => {
+        const saved = saveButton.getAttribute("aria-pressed") !== "true";
+        saveButton.setAttribute("aria-pressed", String(saved));
+        showToast(saved ? "Saved to your revision list." : "Removed from your revision list.");
+      });
+
+      document.addEventListener("click", (event) => {
+        const toastTarget = event.target.closest("[data-toast]");
+        if (toastTarget) {
+          event.preventDefault();
+          showToast(toastTarget.dataset.toast);
+        }
+
+        if (event.target.closest("[data-menu-close]")) {
+          toggleMenu(false);
+        }
+      });
+
+      document.addEventListener("click", (event) => {
+        const cta = event.target.closest("[data-clario-cta]");
+        if (cta) {
+          postClarioCta(cta.dataset.clarioCta);
+        }
+        const stageLink = event.target.closest("[data-clario-stage]");
+        if (stageLink) {
+          event.preventDefault();
+          const card = cards.find((item) => item.dataset.book === stageLink.dataset.clarioStage);
+          toggleMenu(false);
+          if (card) {
+            selectBook(card);
+          }
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          if (body.dataset.menu === "open") {
+            toggleMenu(false);
+          } else {
+            closeDetail();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
