@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import {
   ArrowRight,
   BookOpen,
@@ -81,6 +81,7 @@ function restoredMessage(result: TopicExtractionResult | null, topicCount: numbe
 
 function GetStartedPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const {
     material,
     topics,
@@ -104,7 +105,6 @@ function GetStartedPage() {
   const [progress, setProgress] = useState<{ current: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [extraction, setExtraction] = useState<TopicExtractionResult | null>(null);
-  const [showContinueSummary, setShowContinueSummary] = useState(false);
   const topicsRef = useRef<HTMLElement>(null);
   const pendingScrollRef = useRef(false);
 
@@ -133,12 +133,10 @@ function GetStartedPage() {
   // headings; restored information on page load uses a polite status.
   const messageRole = extraction && unreliable ? "alert" : "status";
   const message = restoredMessage(extraction, topics.length);
-  const selectedTopics = topics.filter((t) => selectedTopicIds.includes(t.id));
 
   async function runExtraction(produce: () => Promise<Parameters<typeof setMaterial>[0]>) {
     setExtracting(true);
     setError(null);
-    setShowContinueSummary(false);
     setProgress(null);
     try {
       const materialResult = await produce();
@@ -187,7 +185,6 @@ function GetStartedPage() {
     setMode(next);
     setError(null);
     setSelectedFile(null);
-    setShowContinueSummary(false);
   }
 
   function handleStartOver() {
@@ -196,7 +193,6 @@ function GetStartedPage() {
     setError(null);
     setPastedText("");
     setSelectedFile(null);
-    setShowContinueSummary(false);
   }
 
   function handleContextChange(nextClass: string, nextSubject: string) {
@@ -535,10 +531,7 @@ function GetStartedPage() {
                         <input
                           type="checkbox"
                           checked={checked}
-                          onChange={() => {
-                            toggleTopic(topic.id);
-                            setShowContinueSummary(false);
-                          }}
+                          onChange={() => toggleTopic(topic.id)}
                           className="mt-1 h-5 w-5 shrink-0 accent-[#0284C7]"
                         />
                         <span className="min-w-0">
@@ -573,7 +566,7 @@ function GetStartedPage() {
                 <button
                   type="button"
                   disabled={selectedTopicIds.length === 0}
-                  onClick={() => setShowContinueSummary(true)}
+                  onClick={() => navigate("/diagnostic")}
                   className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 font-semibold text-white hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Check className="h-5 w-5" aria-hidden="true" />
@@ -588,42 +581,7 @@ function GetStartedPage() {
                 ) : null}
               </div>
 
-              {showContinueSummary && selectedTopics.length > 0 ? (
-                <div
-                  role="status"
-                  className="mt-6 rounded-3xl border border-primary/30 bg-white p-6"
-                >
-                  <h3 className="text-lg font-semibold">
-                    Ready when the tutor workspace arrives
-                  </h3>
-                  <p className="mt-2 leading-relaxed text-slate/75">
-                    Class {classLevel} · {subject}. You selected {selectedTopics.length} of{" "}
-                    {topics.length} topics from “{material.title}”:
-                  </p>
-                  <ul className="mt-3 list-disc space-y-1 pl-6 leading-relaxed text-slate/75">
-                    {selectedTopics.map((topic) => (
-                      <li key={topic.id}>{topic.title}</li>
-                    ))}
-                  </ul>
-                  {storageWarning ? (
-                    <p className="mt-3 leading-relaxed text-slate/70">
-                      <strong>Not saved:</strong> your topics are available for this session
-                      only and are not stored in this browser (see the storage notice above).
-                      Keep your original file safe, and re-add the material next time you
-                      return. The diagnostic workspace — checking what you understand,
-                      concept by concept — is the next milestone.
-                    </p>
-                  ) : (
-                    <p className="mt-3 leading-relaxed text-slate/70">
-                      Your extracted text and selection are saved on this device
-                      (no server upload). The diagnostic workspace — checking
-                      what you understand, concept by concept — is the next
-                      milestone.
-                    </p>
-                  )}
-                </div>
-              ) : null}
-            </section>
+              </section>
           ) : null}
         </section>
       </main>
