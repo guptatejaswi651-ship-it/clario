@@ -365,7 +365,16 @@ export default function DiagnosticPage() {
             {practiceTopics.length > 0 ? (
               <ul className="mt-3 list-disc space-y-1 pl-6 leading-relaxed text-slate/80">
                 {practiceTopics.map((t) => (
-                  <li key={t.topicId}>{t.topicTitle}</li>
+                  <li key={t.topicId}>
+                    {t.topicTitle}{" "}
+                    <Link
+                      to={`/tutor?topicId=${encodeURIComponent(t.topicId)}`}
+                      className="font-semibold whitespace-nowrap text-primary underline underline-offset-4"
+                      aria-label={`Learn ${t.topicTitle} with the offline tutor`}
+                    >
+                      Learn this topic
+                    </Link>
+                  </li>
                 ))}
               </ul>
             ) : (
@@ -393,6 +402,15 @@ export default function DiagnosticPage() {
                   {result.mcqTotal > 0 ? `${result.mcqCorrect}/${result.mcqTotal} MCQ correct` : "descriptive only"}
                   {result.descriptiveCount > 0 ? ` · ${result.descriptiveCount} written` : ""}
                 </span>
+                {result.status !== "secure" ? (
+                  <Link
+                    to={`/tutor?topicId=${encodeURIComponent(result.topicId)}`}
+                    className="shrink-0 rounded-full border border-primary/40 px-3.5 py-1.5 text-sm font-semibold text-primary hover:bg-primary-light"
+                    aria-label={`Learn ${result.topicTitle} with the offline tutor`}
+                  >
+                    Learn this topic
+                  </Link>
+                ) : null}
               </li>
             ))}
           </ul>
